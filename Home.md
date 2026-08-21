@@ -78,11 +78,11 @@
 
 ## 🔗 相关项目 / Related Projects
 
-| 项目 | 关系 | 链接 |
-|---|---|---|
-| **zero-copy-tri-core-npu-inference** | 下游：消费本项目的全景 DMA-BUF 做 NPU 裂缝检测 | [GitHub](https://github.com/yyyy231209/zero-copy-tri-core-npu-inference) |
-| rockchip-linux/mpp | 依赖：硬解码库（自编译版） | [GitHub](https://github.com/rockchip-linux/mpp) |
-| airockchip/rknn-toolkit2 | 下游依赖：NPU 推理 | [GitHub](https://github.com/airockchip/rknn-toolkit2) |
+| 项目 | 关系 |
+|---|---|
+| [zero-copy-tri-core-npu-inference](https://github.com/yyyy231209/zero-copy-tri-core-npu-inference) | 下游：三核 NPU 裂缝检测（消费本项目的 DMA-BUF 输出，PackedStrips 一次推理） |
+| rockchip-linux/mpp | 依赖：硬解码库（自编译版，见 Software-Setup） |
+| airockchip/rknn-toolkit2 | 下游依赖：NPU 推理 |
 
 ---
 
@@ -101,7 +101,7 @@
 
 ## 📄 License
 
-MIT License — 详见 [LICENSE](https://github.com/yyyy231209/zero-copy-vpu-gpu-rga-stitch/blob/master/LICENSE)
+MIT License — 详见仓库 `LICENSE` 文件。
 
 ---
 

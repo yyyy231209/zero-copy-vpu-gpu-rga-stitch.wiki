@@ -85,19 +85,17 @@ sudo ldconfig
 ### 编译步骤
 
 ```bash
-# 1. 克隆官方源码（develop 分支）
+# 1. 克隆官方源码
 cd ~
-git clone -b develop https://github.com/rockchip-linux/mpp.git
+git clone https://github.com/rockchip-linux/mpp.git
 cd mpp
 
-# 2. CMake 配置（Release + 安装到 /usr/local）
-mkdir build && cd build
-cmake -DCMAKE_BUILD_TYPE=Release \
-      -DCMAKE_INSTALL_PREFIX=/usr/local \
-      ..
+# 2. 使用官方构建脚本（aarch64）
+cd build/linux/aarch64
+./make-Makefiles.bash
 make -j$(nproc)
 
-# 3. 安装
+# 3. 安装到 /usr/local（不动系统库）
 sudo make install
 sudo ldconfig
 ```

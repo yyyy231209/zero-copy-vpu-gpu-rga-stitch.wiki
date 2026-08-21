@@ -155,21 +155,24 @@ printf("bgr_convert: %.3f ms\n", stats.bgr_convert_average_ms);
 
 ```bash
 # 输出槽租赁测试：验证 6 槽契约（acquire/release 正确性）
-./build/panorama_output_lease_test assets/open_chain_v1 /tmp/lease_report.txt
+sudo ./build/panorama_output_lease_test
 # 期望 passed=1
 ```
 
 ---
 
-## ⚖️ 性能 vs 功耗 / Performance vs Power
+## 📊 资源占用（30 FPS 输入实测）/ Resource Usage (30 FPS input, measured)
 
-| 模式 | 功耗（估） | 场景 |
+| 指标 | 数值 | 条件 |
 |---|---|---|
-| 30 FPS | ~8W | 标准部署 |
-| 60 FPS | ~12W | 高帧率需求 |
-| 120 FPS | ~15W | 极限性能（需良好散热） |
+| CPU 占用 | ~24.7–24.8% | 八核 SoC 口径 |
+| GPU 占用 | ~11% | 1000 MHz |
+| DDR 占用 | ~11–13% | 2112 MHz |
+| 系统内存 | ~33%（实时进程 RSS ~167 MiB） | 4 路输入 |
 
-**建议**：无特殊需求用 30 FPS（功耗低、温度低、稳定性最好）。
+> 数据采集于 RK3588 开发板，四路 USB 摄像头，预热后持续采样（见仓库 README「性能数据」）。
+
+**建议**：无特殊需求用 30 FPS（链路余量充足、稳定）；60/120 FPS 需更高帧率摄像头输入，功耗与散热随之上升。
 
 ---
 

@@ -37,7 +37,7 @@
 ```bash
 # 在 RK3588 板上执行（不是在 PC 上）
 cd ~
-git clone https://github.com/yyyy231209/zero-copy-vpu-gpu-rga-stitch.git
+git clone <仓库地址>  # 例如 git clone https://github.com/<org>/zero-copy-vpu-gpu-rga-stitch.git
 cd zero-copy-vpu-gpu-rga-stitch
 ```
 
@@ -91,14 +91,12 @@ ls /usr/lib/aarch64-linux-gnu/librga.so
 ```bash
 # 1. 克隆 MPP 官方源码
 cd ~
-git clone -b develop https://github.com/rockchip-linux/mpp.git
+git clone https://github.com/rockchip-linux/mpp.git
 cd mpp
 
 # 2. 编译（约 5~10 分钟）
-mkdir build && cd build
-cmake -DCMAKE_BUILD_TYPE=Release \
-      -DCMAKE_INSTALL_PREFIX=/usr/local \
-      ..
+cd build/linux/aarch64
+./make-Makefiles.bash
 make -j$(nproc)
 
 # 3. 安装
@@ -186,8 +184,8 @@ v4l2-ctl --device=/dev/video0 --list-formats-ext
 ```bash
 cd ~/zero-copy-vpu-gpu-rga-stitch
 
-# 运行显示程序（需要显示器或 X11 转发）
-./build/panorama_display assets/open_chain_v1
+# 运行显示程序（需要显示器或 X11 转发；dma-heap 需 root，故用 sudo）
+sudo ./build/panorama_display assets/open_chain_v1
 ```
 
 **成功标志**：
@@ -202,7 +200,7 @@ cd ~/zero-copy-vpu-gpu-rga-stitch
 ```bash
 # 先 Ctrl+C 关掉 panorama_display（V4L2 设备独占，两个程序不能同时采集）
 cd ~/zero-copy-vpu-gpu-rga-stitch
-./build/panorama_output_lease_test assets/open_chain_v1 /tmp/lease_report.txt
+sudo ./build/panorama_output_lease_test
 ```
 
 **成功标志**：
@@ -226,14 +224,13 @@ passed=1
 | 理解原理 | [5. 架构详解](Architecture-Deep-Dive) |
 | 部署到自己的摄像头 | [4. 标定指南](Calibration-Guide) |
 | 集成到自己项目 | [8. API 参考](API-Reference) |
-| 做 NPU 检测 | [配套项目：zero-copy-tri-core-npu-inference](https://github.com/yyyy231209/zero-copy-tri-core-npu-inference) |
 | 提升性能 | [6. 性能调优](Performance-Tuning) |
 
 ---
 
 ## 🆘 遇到问题？
 
-先查 [7. 常见问题](FAQ-and-Troubleshooting)，如果没有答案，去 [GitHub Issues](https://github.com/yyyy231209/zero-copy-vpu-gpu-rga-stitch/issues) 提问（请附上硬件环境 + 错误日志）。
+先查 [7. 常见问题](FAQ-and-Troubleshooting)，如果没有答案，去仓库 Issues 提问（请附上硬件环境 + 错误日志）。
 
 ---
 

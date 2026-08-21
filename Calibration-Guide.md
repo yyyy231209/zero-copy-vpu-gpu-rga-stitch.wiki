@@ -140,14 +140,16 @@ PC 端（Python 3 + OpenCV + NumPy）
 
 ```bash
 cd calibration
-# ① stitch_360.py：标定 + 投影 + 接缝搜索（参数见 --help，常用项如 --images/--order/--open-chain）
-python3 stitch_360.py --images <标定照片目录> --output <结果全景.jpg> --help
+# ① stitch_360.py：实时标定预览（open-chain 投影 + 自动接缝）
+python3 stitch_360.py --live --devices 0 1 2 3 --open-chain --auto-seams
 
-# ② export_open_chain_assets.py：导出板端冻结资产
-python3 export_open_chain_assets.py --golden-dir <golden 参考目录> --output-dir assets_new
+# ② export_open_chain_assets.py：导出板端冻结资产（golden 参考目录 → 输出目录）
+python3 export_open_chain_assets.py \
+  --golden-dir <golden_images_dir> \
+  --output-dir assets/open_chain_v1
 ```
 
-> **⚠️ 注意**：两个脚本参数不同——`stitch_360.py` 用 `--images`/`--output`，`export_open_chain_assets.py` 用 `--golden-dir`/`--output-dir`。完整参数以各脚本 `--help` 输出为准。
+> **⚠️ 注意**：两个脚本参数不同——`stitch_360.py` 用 `--live/--devices/--open-chain/--auto-seams`，`export_open_chain_assets.py` 用 `--golden-dir/--output-dir`。完整参数以各脚本 `--help` 输出为准。
 
 ---
 

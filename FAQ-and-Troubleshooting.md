@@ -1,7 +1,7 @@
 # 7. 常见问题 / FAQ & Troubleshooting
 
 > **目标**：把嵌入式工程师会踩的坑提前列出来
-> **遇到这里没有的问题**：去 [GitHub Issues](https://github.com/yyyy231209/zero-copy-vpu-gpu-rga-stitch/issues) 提问
+> **遇到这里没有的问题**：去仓库 Issues 提问
 
 ---
 
@@ -83,7 +83,7 @@ lsusb -t
 
 ## 🧱 编译相关 / Build Issues
 
-### Q: `make check-libs` 报 "Mali OpenCL not found"
+### Q: `make check-libs` 报 "Mali OpenCL driver is not selected"
 
 ```bash
 # 检查实际路径
@@ -255,7 +255,7 @@ cat /sys/class/devfreq/fb000000.gpu/cur_freq  # GPU 频率
 
 **本项目不能**在 x86 编译运行（依赖 RK3588 的 MPP/RGA/Mali OpenCL 硬件）。
 
-**可选**：GitHub Actions 提供 ARM 交叉编译语法检查（见仓库 `.github/workflows`），验证代码语法正确性。
+**可选**：仓库 `.github/workflows` 提供 ARM 交叉编译语法检查（CI），验证代码语法正确性。
 
 ---
 

@@ -211,7 +211,7 @@ UV kernel： 查 map_x/map_y → 采样 UV 平面 → 写输出 UV
 **原因**：
 - RGA 是**专用 2D 引擎**，拷贝/转换极快且不占 GPU/CPU
 - 接缝需要**逐像素加权混合**（`out = left×w + right×(1-w)`），RGA 不支持这种 blend
-- GPU 只处理 3×36px 窄条 → GPU 负载极小 → 30 FPS 轻松
+- GPU 只处理 3 条 34~36px 窄条 → GPU 负载极小 → 30 FPS 轻松
 
 ### 接缝参数
 
@@ -239,8 +239,9 @@ kPanoStride = 2432    // 对齐 16
 kCropX = 84, kCropY = 198, kCropW = 2248, kCropH = 330
 
 // 缓冲池
-kOutputSlots = 3      // WarpProducer 每路
-kBgrSlots    = 6      // 全景输出
+kOutputSlots = 3      // WarpProducer 每路（FREE→WRITING→READY→READING）
+kPanoSlots   = 3      // 全景 NV12 中间池（轮转，防止读写冲突）
+kBgrSlots    = 6      // 全景输出（租赁式）
 
 // 同步
 kMaxSpreadNs = 40ms   // 四路时间戳最大离散
