@@ -1,11 +1,10 @@
-# 5. 架构详解 / Architecture Deep-Dive
+# 5. 架构详解
 
-> **目标**：理解零拷贝管线的每个环节、线程模型、状态机与 DMA-BUF 生命周期
-> **适合**：想改代码、想集成到自己项目、想面试时讲清楚原理的工程师
+本页说明零拷贝管线的处理环节、线程模型、状态机和 DMA-BUF 生命周期。
 
 ---
 
-## 🔗 全链路数据流 / End-to-End Data Flow
+## 全链路数据流
 
 ```text
 ┌─────────────────────────────────────────────────────────────────┐
@@ -57,7 +56,7 @@
 
 ---
 
-## 🧵 线程模型 / Thread Model
+## 线程模型
 
 ```text
 ┌────────────┐  ┌────────────┐  ┌────────────┐  ┌────────────┐
@@ -86,7 +85,7 @@
                   └──────────────────────┘
 ```
 
-### 线程职责 / Thread Responsibilities
+### 线程职责
 
 | 线程 | 数量 | 职责 |
 |---|---|---|
@@ -96,9 +95,9 @@
 
 ---
 
-## 🗂️ 缓冲池与状态机 / Buffer Pools & State Machines
+## 缓冲池与状态机
 
-### WarpProducer 3 槽池 / Warp Producer Pool (kSlotCount=3)
+### WarpProducer 3 槽池（kSlotCount=3）
 
 ```text
 FREE → WRITING → READY → READING → FREE
@@ -115,7 +114,7 @@ FREE → WRITING → READY → READING → FREE
 
 **为什么 3 槽？** 1 个在写、1 个在读、1 个缓冲。帧率 30 FPS 时每帧处理 ~33ms，3 槽足以流水。
 
-### 全景输出池 / Panorama Output Pool (kBgrSlots=6)
+### 全景输出池（kBgrSlots=6）
 
 ```text
 FREE → LEASED → FREE
@@ -128,7 +127,7 @@ FREE → LEASED → FREE
 
 **为什么 6 槽？** 下游（如 NPU 推理）可能持有多个帧异步处理。6 槽保证主线程不会因下游慢而阻塞。
 
-### 输出槽租赁契约 / Lease Contract
+### 输出槽租赁契约
 
 ```cpp
 // 下游典型用法
@@ -152,7 +151,7 @@ if (pipeline.acquire(&frame, timeout_ms)) {
 
 ---
 
-## 🧠 GPU Warp 详解 / GPU Warp Deep-Dive
+## GPU Warp
 
 ### 为什么用 GPU 做 warp？
 
@@ -160,7 +159,7 @@ if (pipeline.acquire(&frame, timeout_ms)) {
 
 | 方案 | 性能 | 原因 |
 |---|---|---|
-| CPU 循环 | ~100ms/帧（不可接受） | 2248×330×4 路 = 296 万次采样/帧 |
+| CPU 循环 | ~100ms/帧 | 2248×330×4 路 = 296 万次采样/帧 |
 | GPU OpenCL | ~1ms/帧 | Mali GPU 并行处理所有像素 |
 
 ### clImportMemoryARM 零拷贝导入
@@ -198,7 +197,7 @@ UV kernel： 查 map_x/map_y → 采样 UV 平面 → 写输出 UV
 
 ---
 
-## 🎨 RGA + GPU 混合拼接 / Hybrid Compositing
+## RGA 与 GPU 混合拼接
 
 ### 为什么主体用 RGA、接缝用 GPU？
 
@@ -209,9 +208,9 @@ UV kernel： 查 map_x/map_y → 采样 UV 平面 → 写输出 UV
 | **格式转换** | NV12→BGR + 裁剪 | RGA | — | ~1.075 ms |
 
 **原因**：
-- RGA 是**专用 2D 引擎**，拷贝/转换极快且不占 GPU/CPU
+- RGA 是**专用 2D 引擎**，用于拷贝和格式转换，不占用 GPU/CPU 计算单元
 - 接缝需要**逐像素加权混合**（`out = left×w + right×(1-w)`），RGA 不支持这种 blend
-- GPU 只处理 3 条 34~36px 窄条 → GPU 负载极小 → 30 FPS 轻松
+- GPU 只处理 3 条 34~36px 窄条，因此接缝融合的 GPU 工作量有限
 
 ### 接缝参数
 
@@ -222,7 +221,7 @@ seams_x: [754, 1156, 1711]   // 接缝在全景画布上的 x 坐标
 
 ---
 
-## 🏷️ 常量参考 / Constants Reference
+## 常量参考
 
 ```cpp
 // 输出（对外契约）
@@ -249,7 +248,7 @@ kMaxSpreadNs = 40ms   // 四路时间戳最大离散
 
 ---
 
-## 🔄 生命周期 / Lifecycle
+## 生命周期
 
 ```text
 PanoramaPipeline::init(assets_dir)

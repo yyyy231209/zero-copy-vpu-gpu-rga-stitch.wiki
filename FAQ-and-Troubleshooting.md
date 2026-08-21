@@ -1,11 +1,10 @@
-# 7. 常见问题 / FAQ & Troubleshooting
+# 7. 常见问题
 
-> **目标**：把嵌入式工程师会踩的坑提前列出来
-> **遇到这里没有的问题**：去仓库 Issues 提问
+本页汇总相机、编译、运行、硬件和测试相关问题。未覆盖的问题可在仓库 Issues 中提交。
 
 ---
 
-## 🔌 摄像头相关 / Camera Issues
+## 摄像头相关
 
 ### Q: 只用 2/3 个摄像头能跑吗
 
@@ -70,7 +69,7 @@ lsusb -t
 - Hub 接 USB 3.0 口（不是 2.0）
 - 关闭摄像头的自动曝光/自动白平衡（减少帧内容变化）
 
-### Q: 花屏 / 绿色条纹 / 画面撕裂
+### Q: 花屏、绿色条纹或画面撕裂
 
 **原因**（按概率排序）：
 1. **供电不足**（最常见）：花屏是 USB 丢包的直接表现
@@ -81,7 +80,7 @@ lsusb -t
 
 ---
 
-## 🧱 编译相关 / Build Issues
+## 编译相关
 
 ### Q: `make check-libs` 报 "Mali OpenCL driver is not selected"
 
@@ -132,7 +131,7 @@ sudo apt-get install librga-dev
 
 ---
 
-## ▶️ 运行相关 / Runtime Issues
+## 运行相关
 
 ### Q: 启动即崩溃（segfault）
 
@@ -159,10 +158,10 @@ gdb ./build/panorama_display
 | start 阶段崩 | 摄像头没接、Producer 线程初始化失败 |
 | 运行中偶发崩 | DMA-BUF 生命周期问题（下游 release 过早） |
 
-### Q: 能跑但画面全黑 / 全白
+### Q: 画面全黑或全白
 
 **排查**：
-1. 摄像头镜头盖没摘 😄
+1. 摄像头镜头盖未取下
 2. 摄像头不支持当前分辨率（换 640×480 试试）
 3. 映射表与摄像头不匹配（换了摄像头没重新标定）
 
@@ -185,7 +184,7 @@ free -h
 cat /proc/<pid>/status | grep VmRSS
 ```
 
-**本项目已通过稳定性验证**（300/1000 帧回归 + 槽位租赁测试），若你的场景出现增长，检查：
+仓库记录了 300/1000 帧回归与槽位租赁测试结果。若运行时内存持续增长，检查：
 1. 下游是否每个 `acquire()` 都配对了 `release()`
 2. 异步下游的 release callback 是否真的被调用
 3. 是否混用了 `read()` 和 `acquire()`（read 内部持有 lease）
@@ -211,7 +210,7 @@ cat /proc/<pid>/status | grep VmRSS
 
 ---
 
-## 🔥 硬件相关 / Hardware Issues
+## 硬件相关
 
 ### Q: 运行一段时间后性能下降
 
@@ -240,7 +239,7 @@ cat /sys/class/devfreq/fb000000.gpu/cur_freq  # GPU 频率
 
 ---
 
-## 🧪 测试相关 / Testing Issues
+## 测试相关
 
 ### Q: `panorama_output_lease_test` 失败（passed=0）
 
@@ -259,7 +258,7 @@ cat /sys/class/devfreq/fb000000.gpu/cur_freq  # GPU 频率
 
 ---
 
-## 📞 提问模板 / Issue Template
+## Issue 提交信息
 
 去 GitHub Issues 提问时，请附上：
 

@@ -1,25 +1,24 @@
-# 3. 软件环境 / Software Setup
+# 3. 软件环境
 
-> **目标**：配置好编译 + 运行所需的全部软件依赖
-> **关键**：MPP 必须自编译官方源码，Mali OpenCL 必须支持 `clImportMemoryARM`
+本页列出编译和运行依赖。MPP 需从官方源码编译，Mali OpenCL 需支持 `clImportMemoryARM`。
 
 ---
 
-## 🗺️ 依赖全景 / Dependency Overview
+## 依赖总览
 
 | 依赖 | 类型 | 来源 | 是否必须自编译 |
 |---|---|---|---|
-| GCC (C++17) | 编译 | 系统 apt | ❌ |
-| make / CMake | 编译 | 系统 apt | ❌ |
-| OpenCV（仅显示程序） | 运行 | 系统 apt | ❌ |
+| GCC (C++17) | 编译 | 系统 apt | 否 |
+| make / CMake | 编译 | 系统 apt | 否 |
+| OpenCV（仅显示程序） | 运行 | 系统 apt | 否 |
 | RGA (librga.so) | 运行 | 系统自带或官方源码 | 可选 |
-| **MPP** (librockchip_mpp.so) | 运行 | **官方源码自编译** | ✅ **必须** |
-| **Mali OpenCL** (libOpenCL.so.1) | 运行 | 系统预装 | ❌（预装但需验证） |
-| dma-heap (/dev/dma_heap) | 内核 | 内核配置 | ❌（需启用） |
+| **MPP** (librockchip_mpp.so) | 运行 | **官方源码自编译** | 是 |
+| **Mali OpenCL** (libOpenCL.so.1) | 运行 | 系统预装 | 否（预装但需验证） |
+| dma-heap (/dev/dma_heap) | 内核 | 内核配置 | 否（需启用） |
 
 ---
 
-## 📦 Step 1：系统包 / System Packages
+## 第 1 步：安装系统包
 
 ```bash
 sudo apt-get update
@@ -44,7 +43,7 @@ sudo apt-get install -y \
 
 ---
 
-## 🔧 Step 2：RGA / librga
+## 第 2 步：配置 RGA
 
 RK3588 官方系统镜像通常**自带** RGA。验证：
 
@@ -67,11 +66,11 @@ sudo make install
 sudo ldconfig
 ```
 
-> **💡 说明**：本项目用 RGA 做**主体拼接**（95.7% 的画面区域）。RGA 是 Rockchip 的 2D 硬件加速器，能做极快的图像拷贝、格式转换、旋转，且不占 CPU/GPU。
+> 本项目用 RGA 处理主体拼接（95.7% 的画面区域）。RGA 是 Rockchip 的 2D 硬件加速器，可执行图像拷贝、格式转换和旋转，不占用 CPU/GPU 计算单元。
 
 ---
 
-## 🚀 Step 3：MPP 自编译（重点！）
+## 第 3 步：编译 MPP
 
 ### 为什么必须自编译？
 
@@ -80,7 +79,7 @@ sudo ldconfig
 | 版本旧，API 可能缺失 | 最新 develop 分支 |
 | 编译参数不可控 | 可按需裁剪/优化 |
 | 可能有私有 patch | 官方源码，可追溯 |
-| **本项目的 MPP 接口按官方源码开发** | ✅ 保证 API 一致 |
+| **本项目的 MPP 接口按官方源码开发** | 与项目使用的 API 保持一致 |
 
 ### 编译步骤
 
@@ -111,11 +110,11 @@ ls /usr/local/lib/librockchip_mpp.so*
 ./test/mpi_dec_test -h
 ```
 
-**成功标志**：`librockchip_mpp.so` 在 `/usr/local/lib/` 下，`ldconfig` 无报错。
+验证结果应为：`librockchip_mpp.so` 位于 `/usr/local/lib/`，且 `ldconfig` 无报错。
 
 ---
 
-## 🎨 Step 4：Mali OpenCL 验证
+## 第 4 步：验证 Mali OpenCL
 
 RK3588 系统镜像通常**预装** Mali GPU 驱动 + OpenCL。验证：
 
@@ -130,16 +129,15 @@ clinfo | grep -i "import_memory\|cl_arm"
 nm -D /usr/lib/aarch64-linux-gnu/libmali-x11/libOpenCL.so.1 | grep clImportMemoryARM
 ```
 
-**成功标志**：能看到 `clImportMemoryARM` 符号。
+验证结果应包含 `clImportMemoryARM` 符号。
 
-> **💡 为什么 clImportMemoryARM 是关键？**
-> 它是 ARM Mali 的专有扩展，能把 **DMA-BUF fd 直接导入为 OpenCL 内存对象**（cl_mem）。有了它，MPP 解码输出的 DMA-BUF 不需要 CPU 拷贝就能被 GPU 读取——这是本项目零拷贝的核心。
+`clImportMemoryARM` 是 ARM Mali 的专有扩展，可将 **DMA-BUF fd 直接导入为 OpenCL 内存对象**（cl_mem）。MPP 解码输出由此可供 GPU 读取，不需要 CPU 拷贝。
 
-**❓ 没有 clImportMemoryARM？** 看 [FAQ - OpenCL 不支持导入](FAQ-and-Troubleshooting)
+未找到 `clImportMemoryARM` 时，参见 [FAQ - OpenCL 不支持导入](FAQ-and-Troubleshooting)。
 
 ---
 
-## 📂 Step 5：dma-heap 内核配置
+## 第 5 步：检查 dma-heap 内核配置
 
 项目使用 `/dev/dma_heap/cma-uncached` 分配零拷贝内存。验证：
 
@@ -155,7 +153,7 @@ ls /dev/dma_heap/
 
 ---
 
-## ✅ 验证清单 / Verification Checklist
+## 验证清单
 
 全部跑一遍，确认环境就绪：
 
@@ -183,7 +181,7 @@ v4l2-ctl --version               # 期望 ≥ 1.20
 
 ---
 
-## 🆘 常见环境问题 / Common Environment Issues
+## 常见环境问题
 
 | 症状 | 原因 | 解决 |
 |---|---|---|

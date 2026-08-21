@@ -1,10 +1,10 @@
-# 4. 标定指南（使用篇）/ Calibration Guide (Usage)
+# 4. 标定指南
 
-> **目标**：理解预标定资产、学会在新场景下生成自己的标定资产
+本页说明预标定资产，以及在新场景中生成标定资产的流程。
 
 ---
 
-## 🎯 为什么需要标定？ / Why Calibration?
+## 标定的作用
 
 4 路相机拍摄的画面要拼成一张全景图，需要知道：
 
@@ -16,7 +16,7 @@
 
 ---
 
-## 📦 预标定资产 / Pre-Calibrated Assets
+## 预标定资产
 
 仓库自带一份标定好的资产，位于：
 
@@ -24,7 +24,7 @@
 assets/open_chain_v1/          # 16 MB，32 个文件
 ```
 
-### 资产清单 / Asset Inventory
+### 资产清单
 
 `assets/open_chain_v1/` 是**扁平目录**（无子目录），32 个文件，16 MB：
 
@@ -41,9 +41,9 @@ assets/open_chain_v1/          # 16 MB，32 个文件
 | `manifest.json` | 元数据 + 全部资源 SHA-256 校验 | JSON |
 | `validation.json` | 标定验证结果（重投影误差等） | JSON |
 
-> **💡 相机编号**：文件命名用 `cam1~cam4`（1 起始），与 `calibration/camera_order.json` 的逻辑顺序 `[2,1,4,3]` 对应（逻辑 cam2 的文件是 `cam2_map_x.f32`）。
+> 相机文件按 `cam1~cam4` 编号（从 1 开始），与 `calibration/camera_order.json` 的逻辑顺序 `[2,1,4,3]` 对应（逻辑 cam2 的文件是 `cam2_map_x.f32`）。
 
-### 验证资产完整性 / Verify Integrity
+### 验证资产完整性
 
 ```bash
 cd assets/open_chain_v1
@@ -63,11 +63,11 @@ print('OK: all assets verified' if ok else 'FAIL: see above')
 "
 ```
 
-**成功标志**：`OK: all assets verified`
+校验通过时输出 `OK: all assets verified`。
 
 ---
 
-## 🧮 映射表是什么？ / What Are the Maps?
+## 映射表
 
 每个 warp 输出像素的 `(x, y)`，映射表 `map_x[x,y]` / `map_y[x,y]` 告诉 GPU：
 
@@ -93,19 +93,19 @@ warp 输出区域（destination_width × destination_height）
 
 ---
 
-## 🔄 什么时候需要重新标定？ / When to Re-Calibrate?
+## 需要重新标定的情况
 
 | 场景 | 需要重新标定？ | 原因 |
 |---|---|---|
-| 用仓库自带的资产 + 相同型号摄像头 + 相同布局 | ❌ 不用 | 直接可用 |
-| 换了不同型号摄像头 | ✅ 需要 | 内参（畸变）变了 |
-| 摄像头位置/角度变了 | ✅ 需要 | 外参（相对位姿）变了 |
-| 换成 60/120 FPS 模式 | ✅ 需要 | 帧率变化影响同步和接缝 |
-| 光照环境大变 | ⚠️ 建议 | 接缝权重可重新搜索 |
+| 用仓库自带的资产 + 相同型号摄像头 + 相同布局 | 不用 | 直接可用 |
+| 换了不同型号摄像头 | 需要 | 内参（畸变）变了 |
+| 摄像头位置/角度变了 | 需要 | 外参（相对位姿）变了 |
+| 换成 60/120 FPS 模式 | 需要 | 帧率变化影响同步和接缝 |
+| 光照环境大变 | 建议 | 接缝权重可重新搜索 |
 
 ---
 
-## 🛠️ 重新标定流程概览 / Re-Calibration Overview
+## 重新标定流程
 
 完整流程在仓库的 `calibration/` 目录，包含两个脚本：
 
@@ -117,7 +117,7 @@ calibration/
 └── camera_order.json          # 相机逻辑顺序
 ```
 
-### 流程 / Pipeline
+### 流程
 
 ```text
 PC 端（Python 3 + OpenCV + NumPy）
@@ -136,7 +136,7 @@ PC 端（Python 3 + OpenCV + NumPy）
 板端 assets/open_chain_v1/（16MB 映射表+权重）
 ```
 
-### 快速体验（PC 端跑通标定）
+### PC 端验证流程
 
 ```bash
 cd calibration
@@ -149,11 +149,11 @@ python3 export_open_chain_assets.py \
   --output-dir assets/open_chain_v1
 ```
 
-> **⚠️ 注意**：两个脚本参数不同——`stitch_360.py` 用 `--live/--devices/--open-chain/--auto-seams`，`export_open_chain_assets.py` 用 `--golden-dir/--output-dir`。完整参数以各脚本 `--help` 输出为准。
+> 两个脚本的参数不同：`stitch_360.py` 使用 `--live/--devices/--open-chain/--auto-seams`，`export_open_chain_assets.py` 使用 `--golden-dir/--output-dir`。完整参数以各脚本 `--help` 输出为准。
 
 ---
 
-## 📐 资产格式详解 / Asset Format Details
+## 资产格式
 
 | 格式 | 元素类型 | 尺寸 | 说明 |
 |---|---|---|---|
@@ -164,11 +164,11 @@ python3 export_open_chain_assets.py \
 
 ---
 
-## 🔗 深入学习 / Learn More
+## 相关资料
 
 相机标定的完整原理（畸变模型、单应求解、重投影误差）可参考 OpenCV 官方标定文档（`cv2.calibrateCamera` / `cv2.findHomography`）。
 
-**现阶段**：使用仓库自带资产即可跑通全流程；如需在新场景重新标定，按本指南上述「标定资产生成」各步操作。
+仓库自带资产可用于既有相机与布局；新场景按上文流程重新生成标定资产。
 
 ---
 

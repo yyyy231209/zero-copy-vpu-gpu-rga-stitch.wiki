@@ -1,11 +1,10 @@
-# 1. 快速开始 / Quick Start
+# 1. 快速开始
 
-> **目标**：30 分钟内从"拿到代码"到"看到全景画面"
-> **前提**：你已经有 RK3588 开发板 + 4 个 USB 摄像头 + 已装好的系统
+本页给出代码获取、依赖安装、编译和运行步骤。开始前需准备 RK3588 开发板、4 个 USB 摄像头和可用的 Linux 系统。
 
 ---
 
-## ⏱️ 时间预估 / Time Estimate
+## 时间预估
 
 | 步骤 | 时间 | 说明 |
 |---|---|---|
@@ -18,21 +17,21 @@
 
 ---
 
-## 📋 前置检查 / Prerequisites
+## 前置检查
 
 开始之前，请确认你有：
 
-- ✅ **RK3588 开发板**（任何型号：EVB / Firefly / Orange Pi / Radxa 均可）
-- ✅ **4 个 USB 摄像头**（支持 MJPG 输出，推荐 1280×720@30）
-- ✅ **1 个 USB Hub**（4 口以上，摄像头接同一个 Hub）
-- ✅ **已装好的 Linux 系统**（Debian 11+ / Ubuntu 20.04+，aarch64）
-- ✅ **显示器**（HDMI 或 DSI）或 VNC/SSH X11 转发
+- **RK3588 开发板**（任何型号：EVB / Firefly / Orange Pi / Radxa 均可）
+- **4 个 USB 摄像头**（支持 MJPG 输出，推荐 1280×720@30）
+- **1 个 USB Hub**（4 口以上，摄像头接同一个 Hub）
+- **已装好的 Linux 系统**（Debian 11+ / Ubuntu 20.04+，aarch64）
+- **显示器**（HDMI 或 DSI）或 VNC/SSH X11 转发
 
-> **❓ 没有 4 个摄像头？** 可以先看 [FAQ - 只用 2/3 个摄像头能跑吗](FAQ-and-Troubleshooting)
+没有 4 个摄像头时，参见 [FAQ - 只用 2/3 个摄像头能跑吗](FAQ-and-Troubleshooting)。
 
 ---
 
-## 🚀 Step 1：下载代码 / Clone Repository
+## 第 1 步：下载代码
 
 ```bash
 # 在 RK3588 板上执行（不是在 PC 上）
@@ -57,7 +56,7 @@ zero-copy-vpu-gpu-rga-stitch/
 
 ---
 
-## 📦 Step 2：安装依赖 / Install Dependencies
+## 第 2 步：安装依赖
 
 ### 2.1 系统包
 
@@ -86,7 +85,7 @@ ls /usr/lib/aarch64-linux-gnu/librga.so
 
 ### 2.3 MPP（必须自编译官方源码）
 
-> **⚠️ 重要**：不要用系统 `apt` 里的 MPP，必须自编译 Rockchip 官方源码。
+> 本项目使用的 MPP 需从 Rockchip 官方源码编译，不使用系统 `apt` 提供的版本。
 
 ```bash
 # 1. 克隆 MPP 官方源码
@@ -122,7 +121,7 @@ ls /usr/lib/aarch64-linux-gnu/libmali-x11/
 
 ---
 
-## 🔧 Step 3：编译 / Build
+## 第 3 步：编译
 
 ```bash
 cd ~/zero-copy-vpu-gpu-rga-stitch
@@ -134,7 +133,7 @@ make all
 make check-libs
 ```
 
-**成功标志**：
+编译完成后，`build/` 中应包含：
 
 ```
 build/
@@ -143,11 +142,11 @@ build/
 └── panorama_output_lease_test   # 输出槽租赁测试
 ```
 
-**❌ 编译失败？** 看 [7. 常见问题 - 编译错误](FAQ-and-Troubleshooting)
+编译失败时，参见 [7. 常见问题 - 编译错误](FAQ-and-Troubleshooting)。
 
 ---
 
-## 📹 Step 4：连接摄像头 / Connect Cameras
+## 第 4 步：连接摄像头
 
 **关键要求**：4 个摄像头必须接在**同一个 USB Hub**上，并且 Hub 的下游端口号会被用于相机身份识别。
 
@@ -173,11 +172,11 @@ v4l2-ctl --device=/dev/video0 --list-formats-ext
 # 应该看到 MJPG 格式
 ```
 
-**❓ 摄像头没被识别？** 看 [7. 常见问题 - 相机不识别](FAQ-and-Troubleshooting)
+摄像头未被识别时，参见 [7. 常见问题 - 相机不识别](FAQ-and-Troubleshooting)。
 
 ---
 
-## ▶️ Step 5：运行 / Run
+## 第 5 步：运行
 
 ### 5.1 视觉验收（看到全景画面）
 
@@ -188,12 +187,12 @@ cd ~/zero-copy-vpu-gpu-rga-stitch
 sudo ./build/panorama_display assets/open_chain_v1
 ```
 
-**成功标志**：
+运行后应看到：
 - 屏幕上出现 **2248×330 的横向全景画面**
 - 4 路摄像头的画面被拼接在一起
 - 画面实时更新（30 FPS）
 
-**❌ 看不到画面 / 画面异常？** 看 [7. 常见问题](FAQ-and-Troubleshooting)
+未显示画面或画面异常时，参见 [7. 常见问题](FAQ-and-Troubleshooting)。
 
 ### 5.2 输出槽租赁测试（验证 API 契约）
 
@@ -203,7 +202,7 @@ cd ~/zero-copy-vpu-gpu-rga-stitch
 sudo ./build/panorama_output_lease_test
 ```
 
-**成功标志**：
+测试通过时输出：
 
 ```
 passed=1
@@ -213,13 +212,11 @@ passed=1
 
 ---
 
-## ✅ 完成！ / Done!
+## 后续阅读
 
-如果你看到了全景画面，恭喜！🎉
+完成运行检查后，可继续阅读：
 
-**接下来可以**：
-
-| 你想... | 去这里 |
+| 内容 | 页面 |
 |---|---|
 | 理解原理 | [5. 架构详解](Architecture-Deep-Dive) |
 | 部署到自己的摄像头 | [4. 标定指南](Calibration-Guide) |
@@ -228,7 +225,7 @@ passed=1
 
 ---
 
-## 🆘 遇到问题？
+## 问题排查
 
 先查 [7. 常见问题](FAQ-and-Troubleshooting)，如果没有答案，去仓库 Issues 提问（请附上硬件环境 + 错误日志）。
 

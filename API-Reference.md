@@ -1,11 +1,10 @@
-# 8. API 参考 / API Reference
+# 8. API 参考
 
-> **目标**：`PanoramaPipeline` 完整接口参考，集成到自己项目时用
-> **源码**：`include/panorama_pipeline.h`
+本页说明 `PanoramaPipeline` 接口，源码见 `include/panorama_pipeline.h`。
 
 ---
 
-## 📦 核心类 / Core Classes
+## 核心类
 
 ```cpp
 #include "panorama_pipeline.h"
@@ -21,9 +20,9 @@
 
 ---
 
-## 🏗️ PanoramaPipeline
+## PanoramaPipeline
 
-### 生命周期 / Lifecycle
+### 生命周期
 
 ```cpp
 class PanoramaPipeline {
@@ -39,7 +38,7 @@ public:
 };
 ```
 
-### 帧获取 / Frame Acquisition
+### 帧获取
 
 ```cpp
 // 租赁式（推荐）：下游获得帧的独占使用权
@@ -55,11 +54,11 @@ bool read(PanoramaFrame *frame, int timeout_ms = 1000);
 |---|---|---|
 | 返回类型 | `PanoramaFrameRef`（RAII） | `PanoramaFrame`（plain） |
 | 内容有效期 | 直到 `release()` 或转移给下游 | 直到下一次 `read()` |
-| 异步下游 | ✅ 支持（转移 callback） | ❌ 不支持 |
+| 异步下游 | 支持（转移 callback） | 不支持 |
 | 槽位管理 | 6 槽池，显式 release | 内部持 1 个 lease，自动管理 |
-| 适用 | 生产（接 NPU/编码器） | 快速原型/调试 |
+| 适用 | 接 NPU/编码器等异步下游 | 同步读取或调试 |
 
-### 统计 / Statistics
+### 统计信息
 
 ```cpp
 PanoramaPipelineStats stats() const;   // 返回累计统计快照
@@ -67,7 +66,7 @@ PanoramaPipelineStats stats() const;   // 返回累计统计快照
 
 ---
 
-## 📄 PanoramaFrameRef（租赁式引用）
+## PanoramaFrameRef（租赁式引用）
 
 ```cpp
 class PanoramaFrameRef {
@@ -102,7 +101,7 @@ public:
 };
 ```
 
-### 典型用法 / Typical Usage
+### 典型用法
 
 ```cpp
 // ① 同步消费（显示/编码）
@@ -135,7 +134,7 @@ if (pipeline.read(&f)) {
 
 ---
 
-## 📄 PanoramaFrame（兼容式结构）
+## PanoramaFrame（兼容式结构）
 
 ```cpp
 struct PanoramaFrame {
@@ -154,7 +153,7 @@ struct PanoramaFrame {
 
 ---
 
-## 📊 PanoramaPipelineStats
+## PanoramaPipelineStats
 
 ```cpp
 struct PanoramaPipelineStats {
@@ -171,7 +170,7 @@ struct PanoramaPipelineStats {
 };
 ```
 
-### 健康检查 / Health Check
+### 健康检查
 
 ```cpp
 PanoramaPipelineStats s = pipeline.stats();
@@ -190,7 +189,7 @@ assert(s.bgr_convert_average_ms < 3.0);     // ~1.075ms 正常
 
 ---
 
-## 📐 输出契约 / Output Contract
+## 输出契约
 
 | 项 | 值 |
 |---|---|
@@ -208,9 +207,9 @@ assert(s.bgr_convert_average_ms < 3.0);     // ~1.075ms 正常
 
 ---
 
-## 🔌 集成示例 / Integration Examples
+## 集成示例
 
-### 完整最小示例 / Minimal Example
+### 最小示例
 
 ```cpp
 #include "panorama_pipeline.h"
@@ -247,7 +246,7 @@ int main() {
 }
 ```
 
-### 接 NPU 推理（异步下游）/ Feeding NPU Inference
+### 接入 NPU 推理（异步下游）
 
 ```cpp
 // 完整示例见配套项目 zero-copy-tri-core-npu-inference 的 INTEGRATION.md
